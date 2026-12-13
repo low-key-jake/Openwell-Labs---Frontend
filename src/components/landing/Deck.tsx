@@ -184,7 +184,7 @@ export function Deck({ sections, background, onIndexChange, overlay }: {
         </nav>
 
         {/* counter */}
-        <div className="fixed bottom-5 left-6 z-40 hidden items-center gap-3 font-tech text-[11px] tracking-[0.25em] text-muted md:flex">
+        <div className={`fixed bottom-5 left-6 z-40 hidden items-center gap-3 font-tech text-[11px] tracking-[0.25em] text-muted transition-opacity duration-500 md:flex ${index === sections.length - 1 ? "pointer-events-none opacity-0" : ""}`}>
           <span className="text-ink">{String(index + 1).padStart(2, '0')}</span>
           <span className="h-px w-10 bg-line-2" />
           <span>{String(sections.length).padStart(2, '0')}</span>

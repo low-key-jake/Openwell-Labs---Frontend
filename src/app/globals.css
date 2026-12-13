@@ -513,6 +513,13 @@ html {
 @keyframes ow-flow { to { stroke-dashoffset: -40; } }
 @keyframes ow-led { 0%, 45% { opacity: .15; } 50%, 95% { opacity: 1; } 100% { opacity: .15; } }
 @keyframes ow-caret { 50% { opacity: 0; } }
+@keyframes ow-win-load { from { width: 0%; } to { width: 100%; } }
+@keyframes ow-win-scan-move { from { top: -15%; } to { top: 110%; } }
+.ow-win-scan {
+  background: linear-gradient(to bottom, transparent, var(--accent-soft), transparent);
+  animation: ow-win-scan-move 3.2s linear infinite;
+  pointer-events: none;
+}
 @keyframes ow-sheen { from { transform: translateX(-120%) skewX(-20deg); } to { transform: translateX(220%) skewX(-20deg); } }
 .ow-btn-sheen { position: relative; overflow: hidden; isolation: isolate; }
 .ow-btn-sheen::after {

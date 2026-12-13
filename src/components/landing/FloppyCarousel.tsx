@@ -52,7 +52,8 @@ function Floppy({ t, active }: { t: ThemeMeta; active: boolean }) {
   );
 }
 
-export function FloppyCarousel() {
+
+export function FloppyCarousel({ compact = false, scale = 0.44 }: { compact?: boolean; scale?: number }) {
   const { theme, setTheme } = useTheme();
   const ringRef = useRef<HTMLDivElement>(null);
   const [hover, setHover] = useState(false);
@@ -75,14 +76,14 @@ export function FloppyCarousel() {
         s.vel *= 0.95;
         if (!hover) s.angle -= 0.12;
       }
-      if (ringRef.current) ringRef.current.style.transform = `translateX(-115px) translateZ(-60px) rotateX(-10deg) rotateY(${s.angle}deg)`;
+      if (ringRef.current) ringRef.current.style.transform = `translateX(${compact ? 0 : -115}px) translateZ(-60px) rotateX(-10deg) rotateY(${s.angle}deg)`;
       const idx = ((Math.round(-s.angle / STEP) % THEMES.length) + THEMES.length) % THEMES.length;
       setFront(f => (f === idx ? f : idx));
       raf = requestAnimationFrame(tick);
     };
     raf = requestAnimationFrame(tick);
     return () => cancelAnimationFrame(raf);
-  }, [hover]);
+  }, [hover, compact]);
 
   const bringToFront = (i: number) => {
     const s = anim.current;
@@ -97,10 +98,11 @@ export function FloppyCarousel() {
     setTheme(THEMES[i].id, { x: e.clientX, y: e.clientY });
   };
 
-  return (
-    <div className="flex flex-col items-center">
+  const current = THEMES.find(t => t.id === theme) ?? THEMES[0];
+
+  const stage = (
       <div
-        className="relative h-[360px] w-full max-w-[760px] select-none touch-none cursor-grab active:cursor-grabbing"
+        className={clsx('relative select-none touch-none cursor-grab active:cursor-grabbing', compact ? 'h-[330px] w-[520px]' : 'h-[360px] w-full max-w-[760px]')}
         style={{ perspective: '1100px' }}
         onPointerEnter={() => setHover(true)}
         onPointerLeave={() => { setHover(false); anim.current.drag = null; }}
@@ -136,6 +138,38 @@ export function FloppyCarousel() {
         {/* floor reflection */}
         <div className="pointer-events-none absolute bottom-0 left-1/2 h-16 w-[70%] -translate-x-1/2 rounded-[50%]" style={{ background: 'radial-gradient(ellipse, var(--accent-soft), transparent 70%)' }} />
       </div>
+  );
+
+  if (compact) {
+    return (
+      <div className="flex flex-col items-center">
+        <div className="relative" style={{ width: 520 * scale, height: 330 * scale }}>
+          <div className="absolute left-0 top-0" style={{ transform: `scale(${scale})`, transformOrigin: '0 0' }}>{stage}</div>
+        </div>
+        <div className="-mt-1 flex items-center gap-2">
+          <span className="ow-label text-faint">Finish</span>
+          <span className="font-tech text-[12px] text-ink">{current.name}</span>
+        </div>
+        <div className="mt-2 flex items-center gap-1.5">
+          {THEMES.map((t, i) => (
+            <button
+              key={t.id}
+              type="button"
+              title={t.name}
+              aria-label={`Use the ${t.name} theme`}
+              onClick={e => choose(i, e)}
+              className={clsx('h-3.5 w-3.5 rounded-full border transition-transform hover:scale-125 cursor-pointer', theme === t.id ? 'border-ink ring-2 ring-accent/50' : 'border-line-2')}
+              style={{ background: `linear-gradient(135deg, ${t.bg} 50%, ${t.accent} 50%)` }}
+            />
+          ))}
+        </div>
+      </div>
+    );
+  }
+
+  return (
+    <div className="flex flex-col items-center">
+      {stage}
 
       <div className="mt-6 flex flex-wrap items-center justify-center gap-2">
         {THEMES.map((t, i) => (

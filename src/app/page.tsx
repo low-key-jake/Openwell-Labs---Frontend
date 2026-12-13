@@ -4,21 +4,19 @@ import { useCallback, useState } from 'react';
 import clsx from 'clsx';
 import { OpenwellWordmark } from '@/components/brand/Logo';
 import { ThemeSwitcher } from '@/components/theme/ThemeSwitcher';
+import { FloppyCarousel } from '@/components/landing/FloppyCarousel';
 import { Mascot } from '@/components/mascot/Mascot';
 import { HandsTransition } from '@/components/transition/HandsTransition';
 import { Deck, useDeck, type DeckSection } from '@/components/landing/Deck';
 import { SignalField } from '@/components/landing/SignalField';
 import {
-  HeroSection, PlatformSection, CopilotSection, SimulateSection, WorkflowSection,
-  ThemesSection, PricingSection, ContactSection, EnterButton,
+  HeroSection, PlatformSection, WorkflowPricingSection, ContactSection, EnterButton,
 } from '@/components/landing/Sections';
 
 const NAV = [
   { label: 'Platform', index: 1 },
-  { label: 'Co-pilot', index: 2 },
-  { label: 'Workflow', index: 4 },
-  { label: 'Themes', index: 5 },
-  { label: 'Pricing', index: 6 },
+  { label: 'Workflow & Pricing', index: 2 },
+  { label: 'Contact', index: 3 },
 ];
 
 function TopBar({ onEnter }: { onEnter: () => void }) {
@@ -44,7 +42,17 @@ function TopBar({ onEnter }: { onEnter: () => void }) {
       </nav>
 
       <div className="flex items-center gap-3">
-        <ThemeSwitcher />
+        {/* home: the spinning floppies pick the theme; other screens: the compact switcher */}
+        <div className={clsx('transition-all duration-500', index === 0 ? 'lg:pointer-events-none lg:opacity-0' : 'opacity-100')}>
+          <ThemeSwitcher />
+        </div>
+        <div
+          className={clsx('absolute right-3 top-2 hidden transition-all duration-500 lg:block',
+            index === 0 ? 'opacity-100' : 'pointer-events-none -translate-y-4 opacity-0')}
+          title="Drag to spin, click a floppy to load its theme"
+        >
+          <FloppyCarousel compact scale={0.34} />
+        </div>
         <div className={clsx('transition-all duration-500', index === 0 ? 'pointer-events-none translate-y-[-8px] opacity-0' : 'opacity-100')}>
           <EnterButton onEnter={onEnter} size="sm" className="hidden sm:inline-flex" />
         </div>
@@ -57,15 +65,12 @@ export default function LandingPage() {
   const [entering, setEntering] = useState(false);
   const [section, setSection] = useState(0);
   const enter = useCallback(() => setEntering(true), []);
+  const cancelEnter = useCallback(() => setEntering(false), []);
 
   const sections: DeckSection[] = [
     { id: 'home', label: 'Home', opaque: true, content: <HeroSection onEnter={enter} /> },
     { id: 'platform', label: 'Platform', content: <PlatformSection /> },
-    { id: 'copilot', label: 'Co-pilot', content: <CopilotSection /> },
-    { id: 'simulate', label: 'Simulate', content: <SimulateSection /> },
-    { id: 'workflow', label: 'Workflow', content: <WorkflowSection /> },
-    { id: 'themes', label: 'Themes', content: <ThemesSection /> },
-    { id: 'pricing', label: 'Pricing', content: <PricingSection onEnter={enter} /> },
+    { id: 'how', label: 'How it works · Pricing', content: <WorkflowPricingSection onEnter={enter} /> },
     { id: 'contact', label: 'Contact', content: <ContactSection onEnter={enter} /> },
   ];
 
@@ -83,7 +88,7 @@ export default function LandingPage() {
         overlay={<TopBar onEnter={enter} />}
       />
       <Mascot enabled={!entering} />
-      <HandsTransition active={entering} />
+      <HandsTransition active={entering} onCancel={cancelEnter} />
       <span className="sr-only" aria-live="polite">Section {section + 1}</span>
     </main>
   );

@@ -12,7 +12,6 @@ import { OpenwellLockup, OpenwellMark, OpenwellText } from '@/components/brand/L
 
 const HERO_WELL_VH = 27;
 import { CircuitBackdrop } from './CircuitBackdrop';
-import { FloppyCarousel } from './FloppyCarousel';
 import { Reveal, useDeck, usePanelActive } from './Deck';
 
 /* ─────────────── shared bits ─────────────── */
@@ -40,7 +39,7 @@ export function EnterButton({ onEnter, size = 'lg', className }: { onEnter: () =
 
 function SectionShell({ children, className }: { children: React.ReactNode; className?: string }) {
   return (
-    <section className={clsx('relative mx-auto flex min-h-full w-full max-w-7xl flex-col justify-center px-6 pb-20 pt-28 md:px-16', className)}>
+    <section className={clsx('relative mx-auto flex min-h-full w-full max-w-7xl flex-col justify-center px-6 md:px-16', !className?.includes('pt-') && 'pb-20 pt-28', className)}>
       {children}
     </section>
   );
@@ -128,61 +127,7 @@ export function HeroSection({ onEnter }: { onEnter: () => void }) {
   );
 }
 
-/* ─────────────── 1. Platform ─────────────── */
-
-const ARC_ICONS = [Settings, CircuitBoard, Cpu, Cable, TerminalSquare, Box, Component, Zap, Database, Usb, MonitorDot, Rocket];
-
-export function PlatformSection() {
-  const active = usePanelActive();
-  return (
-    <SectionShell className="items-center text-center">
-      <Kicker n="01">The platform</Kicker>
-      <div className="mb-10 flex h-24 items-end justify-center gap-2.5 md:gap-4">
-        {ARC_ICONS.map((Icon, i) => {
-          const c = (ARC_ICONS.length - 1) / 2;
-          const d = Math.abs(i - c);
-          return (
-            <motion.div
-              key={i}
-              initial={false}
-              animate={active ? { opacity: 1, y: d * d * 1.6 } : { opacity: 0, y: d * d * 1.6 + 40 }}
-              transition={{ duration: 0.6, delay: active ? 0.4 + i * 0.05 : 0 }}
-              className="grid h-10 w-10 place-items-center rounded-full border border-line bg-surface/80 text-muted backdrop-blur md:h-14 md:w-14"
-              whileHover={{ y: d * d * 1.6 - 8, color: 'var(--accent)' }}
-            >
-              <Icon size={19} strokeWidth={1.5} />
-            </motion.div>
-          );
-        })}
-      </div>
-      <Reveal delay={0.1} className="mx-auto max-w-4xl">
-        <h2 className="font-display text-[clamp(1.55rem,3vw,2.6rem)] font-extralight leading-[1.15] tracking-[-0.015em]">
-          An open well of hardware know-how. Design, wire and build <span className="text-accent">in the AI-first era.</span>
-        </h2>
-      </Reveal>
-      <Reveal delay={0.25} className="mx-auto mt-6 max-w-2xl">
-        <p className="text-base leading-relaxed text-muted md:text-lg">
-          Openwell Labs is an intelligent hardware engineering studio. Talk to it like a colleague — it reasons about voltages, pins and parts, and keeps every step reviewable.
-        </p>
-      </Reveal>
-      <div className="mx-auto mt-10 grid w-full max-w-5xl grid-cols-2 gap-px overflow-hidden rounded-2xl border border-line bg-line md:grid-cols-4">
-        {[
-          ['Words → schematic', 'Natural-language synthesis'],
-          ['Pin-safe', 'Voltage & current rules'],
-          ['Live C++', 'Compiled while you watch'],
-          ['One-click flash', 'Straight over USB'],
-        ].map(([a, b], i) => (
-          <Reveal key={a} delay={0.35 + i * 0.08} className="bg-canvas/80 px-5 py-6 text-left backdrop-blur">
-            <div className="font-tech text-lg text-ink">{a}</div>
-            <div className="mt-1 text-[13px] text-muted">{b}</div>
-          </Reveal>
-        ))}
-      </div>
-    </SectionShell>
-  );
-}
-
-/* ─────────────── 2. Copilot ─────────────── */
+/* ─────────────── demo mocks ─────────────── */
 
 const PROMPT = 'Build a plant monitor: ESP32, soil sensor and a small OLED.';
 const REPLY = [
@@ -254,52 +199,6 @@ function CopilotMock() {
     </div>
   );
 }
-
-export function CopilotSection() {
-  return (
-    <SectionShell>
-      <div className="grid grid-cols-1 items-center gap-14 lg:grid-cols-2 lg:gap-20">
-        <div>
-          <Kicker n="02">Hardware co-pilot</Kicker>
-          <Reveal>
-            <h2 className="font-display text-[clamp(1.9rem,3.8vw,3.3rem)] font-extralight leading-[1.05] tracking-[-0.02em]">
-              Say it.<br /><span className="text-accent">It gets wired.</span>
-            </h2>
-          </Reveal>
-          <Reveal delay={0.12} className="mt-6 max-w-xl">
-            <p className="text-base leading-relaxed text-muted md:text-lg">
-              Describe the device or subsystem. Openwell resolves pin assignments, checks electrical limits and writes production C++ for your board.
-            </p>
-          </Reveal>
-          <div className="mt-10 grid max-w-lg grid-cols-2 gap-x-8 gap-y-5 border-t border-line pt-7">
-            {[
-              [MessageSquareText, 'Synthesis', 'Natural language to schematic'],
-              [Zap, 'Safety', 'Pin voltage & current rules'],
-              [TerminalSquare, 'Firmware', 'Real-time C++ compilation'],
-              [Activity, 'Telemetry', 'Live two-way serial'],
-            ].map(([Icon, k, v], i) => {
-              const I = Icon as typeof Zap;
-              return (
-                <Reveal key={k as string} delay={0.2 + i * 0.07} className="flex gap-3">
-                  <I size={16} className="mt-0.5 shrink-0 text-accent" />
-                  <div>
-                    <div className="ow-label text-faint">{k as string}</div>
-                    <div className="mt-1 text-sm text-ink">{v as string}</div>
-                  </div>
-                </Reveal>
-              );
-            })}
-          </div>
-        </div>
-        <Reveal delay={0.2} y={50} className="flex justify-center lg:justify-end">
-          <CopilotMock />
-        </Reveal>
-      </div>
-    </SectionShell>
-  );
-}
-
-/* ─────────────── 3. Simulate ─────────────── */
 
 const SERIAL = ['> boot ok · esp32 @ 240 MHz', '> soil: 612 (dry)', '> pump: ON', '> soil: 488 (ok)', '> pump: OFF', '> led heartbeat ♥'];
 
@@ -376,37 +275,130 @@ function SimulateMock() {
   );
 }
 
-export function SimulateSection() {
+/* ─────────────── 1. Platform · Co-pilot · Simulation ─────────────── */
+
+const ARC_ICONS = [Settings, CircuitBoard, Cpu, Cable, TerminalSquare, Box, Component, Zap, Database, Usb, MonitorDot, Rocket];
+
+const FEATURES: [typeof Zap, string, string][] = [
+  [MessageSquareText, 'Words → schematic', 'Natural-language synthesis'],
+  [Zap, 'Pin-safe', 'Voltage & current rules'],
+  [TerminalSquare, 'Live C++', 'Compiled while you watch'],
+  [Activity, 'Telemetry', 'Live two-way serial'],
+  [MonitorDot, 'Simulation', 'Virtual hardware, no parts burned'],
+  [Usb, 'One-click flash', 'Straight over USB'],
+];
+
+const DEMOS = [
+  {
+    id: 'copilot',
+    tab: 'Co-pilot',
+    title: <>Say it. <span className="text-accent">It gets wired.</span></>,
+    body: 'Describe the device or subsystem. Openwell resolves pin assignments, checks electrical limits and writes production C++ for your board.',
+  },
+  {
+    id: 'simulate',
+    tab: 'Simulation',
+    title: <>Test it before <span className="text-accent">you solder it.</span></>,
+    body: 'Run your firmware against virtual hardware. Watch current flow through the wires, LEDs light up and the serial monitor talk back — no parts burned.',
+  },
+] as const;
+
+function DemoTabs() {
+  const active = usePanelActive();
+  const [tab, setTab] = useState(0);
+  const [pinned, setPinned] = useState(false);
+  useEffect(() => {
+    if (!active || pinned) return;
+    const t = setInterval(() => setTab(v => (v + 1) % DEMOS.length), 9000);
+    return () => clearInterval(t);
+  }, [active, pinned]);
+  const d = DEMOS[tab];
   return (
-    <SectionShell>
-      <div className="grid grid-cols-1 items-center gap-14 lg:grid-cols-2 lg:gap-20">
-        <Reveal delay={0.2} y={50} className="order-2 flex justify-center lg:order-1 lg:justify-start">
-          <SimulateMock />
-        </Reveal>
-        <div className="order-1 lg:order-2">
-          <Kicker n="03">Simulation</Kicker>
-          <Reveal>
-            <h2 className="font-display text-[clamp(1.9rem,3.8vw,3.3rem)] font-extralight leading-[1.05] tracking-[-0.02em]">
-              Test it before<br /><span className="text-accent">you solder it.</span>
+    <div className="w-full max-w-xl">
+      <div className="mb-4 flex items-center gap-1 rounded-full border border-line bg-surface/60 p-1 backdrop-blur w-fit">
+        {DEMOS.map((x, i) => (
+          <button
+            key={x.id}
+            type="button"
+            onClick={() => { setTab(i); setPinned(true); }}
+            className={clsx('relative rounded-full px-4 py-1.5 font-tech text-[12px] tracking-wide transition-colors cursor-pointer',
+              tab === i ? 'text-accent-ink' : 'text-muted hover:text-ink')}
+          >
+            {tab === i && <motion.span layoutId="demo-pill" className="absolute inset-0 rounded-full bg-accent" transition={{ type: 'spring', stiffness: 400, damping: 34 }} />}
+            <span className="relative">{String(i + 1).padStart(2, '0')} · {x.tab}</span>
+          </button>
+        ))}
+      </div>
+      <motion.div key={d.id} initial={{ opacity: 0, y: 14 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.45 }}>
+        <h3 className="font-display text-[clamp(1.25rem,2vw,1.7rem)] font-extralight leading-tight tracking-[-0.01em]">{d.title}</h3>
+        <p className="mt-2 max-w-lg text-[13.5px] leading-relaxed text-muted">{d.body}</p>
+        <div className="mt-4 h-[clamp(280px,46vh,400px)]">
+          {d.id === 'copilot' ? <CopilotMock /> : <SimulateMock />}
+        </div>
+        {d.id === 'simulate' && (
+          <Link href="/how-to-use" className="group mt-3 inline-flex items-center gap-2 font-tech text-[11px] uppercase tracking-[0.16em] text-ink hover:text-accent">
+            Step-by-step guide <ArrowRight size={14} className="transition-transform group-hover:translate-x-1" />
+          </Link>
+        )}
+      </motion.div>
+    </div>
+  );
+}
+
+export function PlatformSection() {
+  const active = usePanelActive();
+  return (
+    <SectionShell className="pb-12 pt-24">
+      <div className="grid grid-cols-1 items-center gap-10 lg:grid-cols-[1fr_1.05fr] lg:gap-14">
+        <div>
+          <Kicker n="01">The platform</Kicker>
+          <div className="mb-6 flex h-12 items-end gap-1.5">
+            {ARC_ICONS.map((Icon, i) => {
+              const c = (ARC_ICONS.length - 1) / 2;
+              const dd = Math.abs(i - c);
+              return (
+                <motion.div
+                  key={i}
+                  initial={false}
+                  animate={active ? { opacity: 1, y: dd * dd * 0.7 } : { opacity: 0, y: dd * dd * 0.7 + 30 }}
+                  transition={{ duration: 0.6, delay: active ? 0.4 + i * 0.04 : 0 }}
+                  className="grid h-8 w-8 place-items-center rounded-full border border-line bg-surface/80 text-muted backdrop-blur"
+                  whileHover={{ y: dd * dd * 0.7 - 6, color: 'var(--accent)' }}
+                >
+                  <Icon size={14} strokeWidth={1.5} />
+                </motion.div>
+              );
+            })}
+          </div>
+          <Reveal delay={0.1}>
+            <h2 className="font-display text-[clamp(1.5rem,2.6vw,2.35rem)] font-extralight leading-[1.15] tracking-[-0.015em]">
+              An open well of hardware know-how. Design, wire and build <span className="text-accent">in the AI-first era.</span>
             </h2>
           </Reveal>
-          <Reveal delay={0.12} className="mt-6 max-w-xl">
-            <p className="text-base leading-relaxed text-muted md:text-lg">
-              Run your firmware against virtual hardware. Watch current flow through the wires, LEDs light up and the serial monitor talk back — no parts burned.
+          <Reveal delay={0.2} className="mt-4 max-w-xl">
+            <p className="text-[15px] leading-relaxed text-muted">
+              Openwell Labs is an intelligent hardware engineering studio. Talk to it like a colleague — it reasons about voltages, pins and parts, and keeps every step reviewable.
             </p>
           </Reveal>
-          <Reveal delay={0.22} className="mt-8">
-            <Link href="/how-to-use" className="group inline-flex items-center gap-2 font-tech text-[12px] uppercase tracking-[0.16em] text-ink hover:text-accent">
-              Step-by-step guide <ArrowRight size={15} className="transition-transform group-hover:translate-x-1" />
-            </Link>
-          </Reveal>
+          <div className="mt-7 grid max-w-xl grid-cols-2 gap-px overflow-hidden rounded-2xl border border-line bg-line sm:grid-cols-3">
+            {FEATURES.map(([Icon, a, b], i) => (
+              <Reveal key={a} delay={0.3 + i * 0.06} className="bg-canvas/80 px-4 py-3.5 backdrop-blur">
+                <Icon size={15} className="text-accent" />
+                <div className="mt-2 font-tech text-[14px] leading-tight text-ink">{a}</div>
+                <div className="mt-0.5 text-[11.5px] leading-snug text-muted">{b}</div>
+              </Reveal>
+            ))}
+          </div>
         </div>
+        <Reveal delay={0.25} y={50} className="flex justify-center lg:justify-end">
+          <DemoTabs />
+        </Reveal>
       </div>
     </SectionShell>
   );
 }
 
-/* ─────────────── 4. Workflow ─────────────── */
+/* ─────────────── 2. Workflow + Pricing ─────────────── */
 
 const STEPS = [
   { icon: MessageSquareText, t: 'Describe', d: 'Tell the co-pilot what the device should do, in plain words.' },
@@ -415,19 +407,31 @@ const STEPS = [
   { icon: Usb, t: 'Flash', d: 'Plug in your board and flash it over USB in one click.' },
 ];
 
-export function WorkflowSection() {
+const PLANS = [
+  { id: 'free', name: 'Free', price: '₹0', per: '/mo', blurb: 'Learning and simple circuits.', feats: ['75k tokens daily', 'Standard speed', 'Gemini 2.5 Flash & Flash Lite'] },
+  { id: 'starter', name: 'Starter', price: '₹39', per: '/week', blurb: 'Better reasoning for a week.', feats: ['165k tokens daily', 'Fast processing', 'Unlocks Gemini 3.5 Flash', '7 days full access'], popular: true },
+  { id: 'booster', name: 'Booster', price: '₹69', per: '/2 weeks', blurb: 'For mid-sized projects.', feats: ['255k tokens daily', 'Priority processing', 'Unlocks 3.5 & 3.6 Flash', '14 days full access'] },
+  { id: 'pro', name: 'Pro', price: '₹169', per: '/month', blurb: 'Serious builders and engineers.', feats: ['335k tokens daily', 'Max processing speed', 'Unlocks 3.7 & 3.8 Flash', '30 days full access'] },
+];
+
+export function WorkflowPricingSection({ onEnter }: { onEnter: () => void }) {
   const active = usePanelActive();
+  const { goTo, count } = useDeck();
   return (
-    <SectionShell>
-      <Kicker n="04">Workflow</Kicker>
-      <Reveal className="max-w-3xl">
-        <h2 className="font-display text-[clamp(1.9rem,3.8vw,3.3rem)] font-extralight leading-[1.05] tracking-[-0.02em]">
-          Four moves from idea <span className="text-accent">to a blinking LED.</span>
-        </h2>
-      </Reveal>
-      <div className="relative mt-16">
-        {/* the trace that connects the steps */}
-        <svg className="absolute left-0 right-0 top-7 hidden h-4 w-full md:block" preserveAspectRatio="none" viewBox="0 0 100 4">
+    <SectionShell className="pb-10 pt-24">
+      {/* workflow */}
+      <div className="flex flex-col gap-3 md:flex-row md:items-end md:justify-between">
+        <div>
+          <Kicker n="02">How it works</Kicker>
+          <Reveal>
+            <h2 className="font-display text-[clamp(1.45rem,2.5vw,2.2rem)] font-extralight leading-[1.1] tracking-[-0.015em]">
+              Four moves from idea <span className="text-accent">to a blinking LED.</span>
+            </h2>
+          </Reveal>
+        </div>
+      </div>
+      <div className="relative mt-6">
+        <svg className="absolute left-0 right-0 top-5 hidden h-2 w-full md:block" preserveAspectRatio="none" viewBox="0 0 100 4">
           <line x1="2" y1="2" x2="98" y2="2" stroke="var(--line-2)" strokeWidth="0.3" vectorEffect="non-scaling-stroke" />
           <motion.line
             x1="2" y1="2" x2="98" y2="2" stroke="var(--accent)" strokeWidth="2" vectorEffect="non-scaling-stroke"
@@ -436,90 +440,62 @@ export function WorkflowSection() {
             transition={{ duration: 1.6, delay: active ? 0.5 : 0, ease: 'easeInOut' }}
           />
         </svg>
-        <div className="grid grid-cols-1 gap-6 md:grid-cols-4">
+        <div className="grid grid-cols-2 gap-5 md:grid-cols-4">
           {STEPS.map((s, i) => (
-            <Reveal key={s.t} delay={0.25 + i * 0.18} className="relative">
-              <div className="relative z-10 mb-6 grid h-14 w-14 place-items-center rounded-2xl border border-line-2 bg-surface text-accent shadow-lg">
-                <s.icon size={22} strokeWidth={1.6} />
-                <span className="absolute -right-2 -top-2 rounded-full bg-accent px-1.5 py-0.5 font-tech text-[10px] font-bold text-accent-ink">{String(i + 1).padStart(2, '0')}</span>
+            <Reveal key={s.t} delay={0.2 + i * 0.14} className="relative">
+              <div className="relative z-10 mb-3 grid h-11 w-11 place-items-center rounded-xl border border-line-2 bg-surface text-accent shadow-lg">
+                <s.icon size={18} strokeWidth={1.6} />
+                <span className="absolute -right-2 -top-2 rounded-full bg-accent px-1.5 py-0.5 font-tech text-[9px] font-bold text-accent-ink">{String(i + 1).padStart(2, '0')}</span>
               </div>
-              <h3 className="font-tech text-xl text-ink">{s.t}</h3>
-              <p className="mt-2 max-w-[16rem] text-sm leading-relaxed text-muted">{s.d}</p>
+              <h3 className="font-tech text-base text-ink">{s.t}</h3>
+              <p className="mt-1 max-w-[15rem] text-[12.5px] leading-snug text-muted">{s.d}</p>
             </Reveal>
           ))}
         </div>
       </div>
-    </SectionShell>
-  );
-}
 
-/* ─────────────── 5. Themes ─────────────── */
-
-export function ThemesSection() {
-  return (
-    <SectionShell className="items-center text-center">
-      <Kicker n="05">Make it yours</Kicker>
-      <Reveal className="max-w-3xl">
-        <h2 className="font-display text-[clamp(1.9rem,3.5vw,3.1rem)] font-extralight leading-[1.08] tracking-[-0.02em]">
-          Pick a board finish. <span className="text-accent">Load it like a disk.</span>
-        </h2>
-      </Reveal>
-      <Reveal delay={0.1} className="mt-4 max-w-xl">
-        <p className="text-muted">Drag the stack to spin it, click a floppy to load its theme. Your choice carries into the workspace.</p>
-      </Reveal>
-      <Reveal delay={0.2} y={60} className="mt-6 w-full">
-        <FloppyCarousel />
-      </Reveal>
-    </SectionShell>
-  );
-}
-
-/* ─────────────── 6. Pricing ─────────────── */
-
-const PLANS = [
-  { id: 'free', name: 'Free', price: '₹0', per: '/mo', blurb: 'Learning and simple circuits.', feats: ['75k tokens daily', 'Standard speed', 'Gemini 2.5 Flash & Flash Lite'] },
-  { id: 'starter', name: 'Starter', price: '₹39', per: '/week', blurb: 'Better reasoning for a week.', feats: ['165k tokens daily', 'Fast processing', 'Unlocks Gemini 3.5 Flash', '7 days full access'], popular: true },
-  { id: 'booster', name: 'Booster', price: '₹69', per: '/2 weeks', blurb: 'For mid-sized projects.', feats: ['255k tokens daily', 'Priority processing', 'Unlocks 3.5 & 3.6 Flash', '14 days full access'] },
-  { id: 'pro', name: 'Pro', price: '₹169', per: '/month', blurb: 'Serious builders and engineers.', feats: ['335k tokens daily', 'Max processing speed', 'Unlocks 3.7 & 3.8 Flash', '30 days full access'] },
-];
-
-export function PricingSection({ onEnter }: { onEnter: () => void }) {
-  const { goTo, count } = useDeck();
-  return (
-    <SectionShell>
-      <div className="text-center">
-        <Kicker n="06">Pricing</Kicker>
+      {/* pricing */}
+      <div className="mt-9 flex flex-wrap items-baseline justify-between gap-3 border-t border-line pt-6">
+        <Reveal className="flex items-baseline gap-3">
+          <span className="font-tech text-[11px] text-accent">03</span>
+          <h2 className="font-display text-[clamp(1.25rem,2vw,1.75rem)] font-extralight tracking-[-0.01em]">
+            Simple, <span className="text-accent">transparent</span> pricing.
+          </h2>
+        </Reveal>
+        <Reveal delay={0.1}>
+          <button type="button" onClick={() => goTo(count - 1)} className="group inline-flex items-center gap-2 text-[13px] text-muted hover:text-ink cursor-pointer">
+            Need custom limits? Team access, bigger token pools or custom models —
+            <span className="inline-flex items-center gap-1 font-tech text-[11px] uppercase tracking-[0.16em] text-ink group-hover:text-accent">contact us <ArrowRight size={13} /></span>
+          </button>
+        </Reveal>
       </div>
-      <Reveal className="mx-auto max-w-3xl text-center">
-        <h2 className="font-display text-[clamp(1.9rem,3.5vw,3.1rem)] font-extralight leading-[1.08] tracking-[-0.02em]">
-          Simple, <span className="text-accent">transparent</span> pricing.
-        </h2>
-      </Reveal>
-      <div className="mt-12 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
+      <div className="mt-5 grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
         {PLANS.map((p, i) => (
-          <Reveal key={p.id} delay={0.15 + i * 0.08}>
-            <div className={clsx('group relative flex h-full flex-col rounded-3xl border p-6 backdrop-blur-xl transition-all duration-300 hover:-translate-y-1',
+          <Reveal key={p.id} delay={0.2 + i * 0.07}>
+            <div className={clsx('group relative flex h-full flex-col rounded-2xl border p-5 backdrop-blur-xl transition-all duration-300 hover:-translate-y-1',
               p.popular ? 'border-accent bg-surface' : 'border-line bg-surface/70 hover:border-line-2')}
               style={p.popular ? { boxShadow: '0 20px 60px -25px var(--glow)' } : undefined}
             >
-              {p.popular && <span className="absolute -top-3 left-6 rounded-full bg-accent px-3 py-1 font-tech text-[10px] font-bold uppercase tracking-[0.2em] text-accent-ink">Popular</span>}
-              <div className="font-tech text-lg text-ink">{p.name}</div>
-              <div className="mt-1 text-[13px] text-muted">{p.blurb}</div>
-              <div className="mt-6 flex items-baseline gap-1">
-                <span className="font-tech text-4xl font-semibold text-ink">{p.price}</span>
-                <span className="text-sm text-faint">{p.per}</span>
+              {p.popular && <span className="absolute -top-2.5 left-5 rounded-full bg-accent px-2.5 py-0.5 font-tech text-[9px] font-bold uppercase tracking-[0.2em] text-accent-ink">Popular</span>}
+              <div className="flex items-baseline justify-between gap-2">
+                <div className="font-tech text-base text-ink">{p.name}</div>
+                <div className="flex items-baseline gap-1">
+                  <span className="font-tech text-2xl font-semibold text-ink">{p.price}</span>
+                  <span className="text-[11px] text-faint">{p.per}</span>
+                </div>
               </div>
-              <ul className="mt-6 flex-1 space-y-2.5">
+              <div className="mt-0.5 text-[12px] text-muted">{p.blurb}</div>
+              <ul className="mt-3 flex-1 space-y-1.5">
                 {p.feats.map(f => (
-                  <li key={f} className="flex items-start gap-2.5 text-[13px] text-muted">
-                    <Check size={14} className="mt-0.5 shrink-0 text-accent" /> {f}
+                  <li key={f} className="flex items-start gap-2 text-[12px] text-muted">
+                    <Check size={12} className="mt-0.5 shrink-0 text-accent" /> {f}
                   </li>
                 ))}
               </ul>
               <button
                 type="button"
                 onClick={p.id === 'free' ? onEnter : () => goTo(count - 1)}
-                className={clsx('mt-7 h-11 rounded-xl font-tech text-[12px] font-semibold uppercase tracking-[0.14em] transition-all cursor-pointer',
+                className={clsx('mt-4 h-9 rounded-lg font-tech text-[11px] font-semibold uppercase tracking-[0.14em] transition-all cursor-pointer',
                   p.popular ? 'bg-accent text-accent-ink hover:opacity-90' : 'border border-line-2 text-ink hover:border-accent hover:text-accent')}
               >
                 {p.id === 'free' ? 'Start building' : 'Ask about ' + p.name}
@@ -528,22 +504,12 @@ export function PricingSection({ onEnter }: { onEnter: () => void }) {
           </Reveal>
         ))}
       </div>
-      <Reveal delay={0.5} className="mt-4">
-        <div className="flex flex-col items-start justify-between gap-4 rounded-3xl border border-line bg-surface/70 p-6 backdrop-blur-xl md:flex-row md:items-center">
-          <div>
-            <div className="font-tech text-lg text-ink">Need custom limits?</div>
-            <div className="mt-1 text-sm text-muted">Team access, bigger token pools or custom models — we will tailor a plan.</div>
-          </div>
-          <button type="button" onClick={() => goTo(count - 1)} className="inline-flex items-center gap-2 font-tech text-[12px] uppercase tracking-[0.16em] text-ink hover:text-accent cursor-pointer">
-            Contact us <ArrowRight size={15} />
-          </button>
-        </div>
-      </Reveal>
     </SectionShell>
   );
 }
 
-/* ─────────────── 7. Contact + CTA + footer ─────────────── */
+/* ─────────────── 3. Contact + CTA + footer ─────────────── */
+
 
 export function ContactSection({ onEnter }: { onEnter: () => void }) {
   const [sent, setSent] = useState(false);
@@ -552,14 +518,14 @@ export function ContactSection({ onEnter }: { onEnter: () => void }) {
       <SectionShell className="flex-1">
         <div className="grid grid-cols-1 items-center gap-14 lg:grid-cols-2">
           <div>
-            <Kicker n="07">Ready?</Kicker>
+            <Kicker n="04">Ready?</Kicker>
             <Reveal>
               <h2 className="font-display text-[clamp(2.1rem,4.6vw,4rem)] font-extralight leading-[1.02] tracking-[-0.025em]">
                 Let&apos;s build<br /><span className="text-accent">something real.</span>
               </h2>
             </Reveal>
             <Reveal delay={0.12} className="mt-6 max-w-md">
-              <p className="text-muted">No account needed. Open the workspace and describe your first circuit.</p>
+              <p className="text-muted">Sign in with Google, open the workspace and describe your first circuit.</p>
             </Reveal>
             <Reveal delay={0.22} className="mt-9">
               <EnterButton onEnter={onEnter} />

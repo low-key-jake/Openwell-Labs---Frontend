@@ -19,6 +19,8 @@ import { OpenwellMark } from '@/components/brand/Logo';
 import { ThemeSwitcher } from '@/components/theme/ThemeSwitcher';
 import { IdeIntro } from '@/components/transition/IdeIntro';
 import { syncToFirebase, loadFromFirebase } from '@/lib/firebase-sync';
+import { signOut } from 'firebase/auth';
+import { auth } from '@/lib/firebase';
 import { getTokenLimit, getStoredTokensUsed, getTimeUntilMidnight, checkAndResetDailyTokens } from '@/lib/tokens';
 import {
   CHAT_SESSION_REGISTRY_KEY,
@@ -129,8 +131,9 @@ export default function Home() {
   const [userRole, setUserRole] = useState<string>('USER');
 
   useEffect(() => {
-    // Sign-in was removed: the workspace runs as a local guest session.
-    if (user) {
+    if (!authLoading && !user) {
+      router.replace('/login?redirect=/ide');
+    } else if (user) {
       setUserRole('USER');
       user.getIdTokenResult(true).then(result => {
         if (result.claims?.role) {
@@ -662,6 +665,8 @@ export default function Home() {
 
   const projectMemory = useMemo(() => buildChatProjectMemory(allTabs), [allTabs]);
 
+  if (!authLoading && !user) return null;
+
   return (
     <div className="ow-ide min-h-screen h-screen bg-canvas text-ink flex flex-col font-sans overflow-hidden">
       <IdeIntro />
@@ -754,15 +759,49 @@ export default function Home() {
         {/* Right: theme, session */}
         <div className="flex items-center h-full gap-2">
           <ThemeSwitcher compact />
-          <div className="hidden sm:flex items-center gap-2 rounded-full border border-line bg-surface/60 py-1 pl-1 pr-3" title="You are working in a local session. Your projects are saved in this browser.">
-            <span className="grid h-6 w-6 place-items-center rounded-full bg-accent text-accent-ink">
-              <OpenwellMark className="w-3.5" />
-            </span>
-            <span className="flex flex-col leading-none">
-              <span className="text-[11px] text-ink">Local session</span>
-              <span className="mt-0.5 font-mono text-[9px] text-faint">{isSyncing ? 'saving…' : lastSaved ? `saved ${lastSaved}` : 'saved in browser'}</span>
-            </span>
-          </div>
+          {(userRole === 'ADMIN' || userRole === 'SUPER_ADMIN') && (
+            <Link href="/admin" className="hidden md:flex items-center gap-1.5 rounded-full border border-accent/40 bg-accent-soft px-2.5 py-1 text-[11px] font-medium text-ink hover:border-accent transition-colors" title="Admin Panel">
+              Admin
+            </Link>
+          )}
+          {user && (
+            <details className="group relative">
+              <summary className="flex items-center gap-2 rounded-full border border-line bg-surface/60 py-1 pl-1 pr-3 cursor-pointer list-none hover:border-line-2 transition-colors [&::-webkit-details-marker]:hidden" title="Account and plan">
+                <span className="grid h-6 w-6 place-items-center rounded-full bg-accent text-accent-ink text-[11px] font-semibold">
+                  {(user.displayName || user.email || 'U')[0].toUpperCase()}
+                </span>
+                <span className="hidden sm:flex flex-col leading-none">
+                  <span className="max-w-[120px] truncate text-[11px] text-ink">{user.displayName || user.email?.split('@')[0] || 'User'}</span>
+                  <span className="mt-0.5 font-mono text-[9px] uppercase tracking-wider text-faint">{isSyncing ? 'saving…' : plan === 'free' ? 'free plan' : `${plan} plan`}</span>
+                </span>
+              </summary>
+              <div className="absolute right-0 top-[calc(100%+8px)] z-[100] w-64 rounded-2xl border border-line bg-surface p-3 shadow-2xl">
+                <div className="border-b border-line pb-3">
+                  <p className="truncate text-xs font-medium text-ink">{user.displayName || user.email?.split('@')[0] || 'User'}</p>
+                  <p className="mt-0.5 truncate font-mono text-[10px] text-faint">{user.email}</p>
+                </div>
+                <div className="flex items-center justify-between gap-3 py-3">
+                  <div>
+                    <p className="ow-label text-faint">Current plan</p>
+                    <p className="mt-1 text-xs font-semibold capitalize text-ink">{plan} Pack</p>
+                  </div>
+                  <span className="font-mono text-[10px] text-muted">{lastSaved ? `saved ${lastSaved}` : 'synced'}</span>
+                </div>
+                <div className="flex gap-2 border-t border-line pt-3">
+                  <Link href="/profile" className="flex-1 rounded-full border border-line px-2 py-1.5 text-center text-[11px] text-muted transition-colors hover:border-line-2 hover:text-ink">
+                    My profile
+                  </Link>
+                  <button
+                    type="button"
+                    onClick={() => { router.push('/'); setTimeout(() => signOut(auth), 100); }}
+                    className="flex-1 rounded-full bg-ink px-2 py-1.5 text-[11px] font-medium text-canvas transition-opacity hover:opacity-85 cursor-pointer"
+                  >
+                    Sign out
+                  </button>
+                </div>
+              </div>
+            </details>
+          )}
           <Link href="/" title="Home" className="grid h-8 w-8 place-items-center rounded-full text-muted hover:bg-accent-soft hover:text-ink transition-colors">
             <HomeIcon size={15} />
           </Link>
